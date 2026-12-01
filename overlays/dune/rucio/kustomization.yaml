@@ -20,7 +20,6 @@ resources:
 - grid-certificates-pvc-2.yaml
 - grid-certificates-cronjob.yaml
 - grid-certificates-job.yaml
-- ferry-users.yaml
 - policy-package-volume.yaml
 
 components:
@@ -56,11 +55,6 @@ configMapGenerator:
   - enabled_plugins=etc/enabled_plugins
   name: fnal-rabbitmq-conf
 
-# Rucio/FERRY Syncer Rucio config
-- files:
-  - rucio.cfg=etc/ferry-sync-rucio.cfg
-  name: fnal-ferry-rucio-cfg
-
 secretGenerator:
 # The desired policy package implementation files
 - files:
@@ -82,10 +76,6 @@ secretGenerator:
 - files:
   - docker-entrypoint.sh=etc/docker-entrypoint-webui.sh
   name: fnal-docker-entrypoint-webui
-- literals: []
-  name: fnal-rucio-x509up
-  options:
-    disableNameSuffixHash: true
 
 ## automatix input
 - files:
@@ -102,13 +92,4 @@ secretGenerator:
 - files:
   - fnal-custom-config.conf=etc/fnal-custom-config.conf
   name: fnal-httpd-custom-config
-
-# Rucio/FERRY Syncer Rucio config
-- files:
-  - rucio.cfg=etc/ferry-sync-rucio.cfg
-  - sync_ferry_config.json=etc/.secrets/sync_ferry_config.json
-  - sync_justin_config.json=etc/.secrets/sync_justin_config.json
-  name: fnal-ferry-rucio-config
-  options:
-    disableNameSuffixHash: true
 
