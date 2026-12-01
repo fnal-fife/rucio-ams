@@ -1,0 +1,10 @@
+resources:
+  - sync-ferry/
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: fnal-ferry-rucio-cfg
+    files:
+      - rucio.cfg=etc/ferry-sync-rucio.cfg
