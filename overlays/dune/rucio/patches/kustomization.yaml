@@ -7,11 +7,14 @@ patches:
   - path: patch-busybox.yaml
   - path: patch-service.yaml
   - path: patch-renew-fts-proxy-job.yaml
-  # - path: patch-install-policy-package.yaml
-  # - path: patch-daemons-install-policy-package.yaml
-  #   target:
-  #     kind: Deployment
-  #     labelSelector: "app-group=rucio-daemons"
+  - path: patch-install-policy-package.yaml
+    target:
+      labelSelector: "app-group=rucio-daemons"
+      kind: Deployment
+  - path: patch-install-policy-package.yaml
+    target:
+      labelSelector: "app=rucio-server"
+      kind: Deployment
   - path: node-affinity-patch.yaml
     target:
       kind: Deployment

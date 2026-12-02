@@ -1,11 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: fnal-rucio-server
+  name: placeholder
 spec:
   template:
     spec:
-      serviceAccountName: useroot
       initContainers:
       - name: install-policy-packages
         resources:

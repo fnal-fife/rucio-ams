@@ -76,8 +76,6 @@ abacusAccount:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -96,8 +94,6 @@ abacusCollectionReplica:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -117,8 +113,6 @@ abacusRse:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -139,16 +133,12 @@ automatix:
       memory: "100Mi"
       cpu: "100m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
           name: fnal-db-connstr 
           key: db-connstr.txt
   secretMounts:
-    - secretName: policy-package
-      mountPath: /opt/rucio/permissions/fermilab/dune
     - secretName: automatix-json
       mountPath: /opt/rucio/etc/automatix.json
       subPath: automatix.json
@@ -168,8 +158,6 @@ cacheConsumer:
       memory: "100Mi"
       cpu: "100m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -192,8 +180,6 @@ conveyorTransferSubmitter:
       memory: "900Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -215,8 +201,6 @@ conveyorStager:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -236,8 +220,6 @@ conveyorPoller:
       memory: "1000Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -257,8 +239,6 @@ conveyorFinisher:
       memory: "500Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -277,8 +257,6 @@ conveyorReceiver:
       memory: "500Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -297,8 +275,6 @@ conveyorThrottler:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -317,8 +293,6 @@ conveyorPreparer:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -342,8 +316,6 @@ darkReaper:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -364,8 +336,6 @@ hermes:
       memory: "900Mi"
       cpu: "200m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -397,8 +367,6 @@ hermesLegacy:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -417,8 +385,6 @@ judgeCleaner:
       memory: "500Mi"
       cpu: "400m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -437,8 +403,6 @@ judgeEvaluator:
       memory: "900Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -457,8 +421,6 @@ judgeInjector:
       memory: "200Mi"
       cpu: "200m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -477,8 +439,6 @@ judgeRepairer:
       memory: "1200Mi"
       cpu: "200m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -497,8 +457,6 @@ oauthManager:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -517,8 +475,6 @@ undertaker:
       memory: "500Mi"
       cpu: "400m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -541,8 +497,6 @@ reaper:
       memory: "2000Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -551,8 +505,6 @@ reaper:
   secretMounts:
     - secretName: ca-volume
       mountPath: /etc/grid-security/certificates
-    - secretName: policy-package
-      mountPath: /opt/rucio/permissions/fermilab/dune
     - secretName: rucio-x509up
       mountPath: /opt/proxy
 
@@ -567,8 +519,6 @@ replicaRecoverer:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -587,8 +537,6 @@ transmogrifier:
       memory: "400Mi"
       cpu: "200m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -607,8 +555,6 @@ tracerKronos:
       memory: "200Mi"
       cpu: "700m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -627,8 +573,6 @@ minos:
       memory: "400Mi"
       cpu: "1000m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -647,8 +591,6 @@ minosTemporaryExpiration:
       memory: "100Mi"
       cpu: "100m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -666,8 +608,6 @@ necromancer:
       memory: "100Mi"
       cpu: "100m"
   additionalEnvs:
-    - name: PYTHONPATH
-      value: /opt/rucio/permissions
     - name: RUCIO_CFG_DATABASE_DEFAULT
       valueFrom:
         secretKeyRef:
@@ -731,6 +671,34 @@ ftsRenewal:
       cpu: 100m
       memory: 128Mi
 
+policyPackages:
+  enabled: true
+
+  # Use an ephemeral volume to install the policy package.
+  # This means that the policy package will need to be installed on every pod restart but no PV/PVC are needed
+  ephemeralVolume: true
+
+  # Make sure the trailing slash is present
+  mountPath: /opt/policy_packages/
+  # Use underscores instead of hyphens for module names
+  # (e.g. atlas_rucio_policy_package instead of atlas-rucio-policy-package)
+  packages:
+    - moduleName: DUNERucioPolicy
+      requirement: git+https://github.com/jamesp-epcc/DUNERucioPolicy@6b0ee4f2f715289399c1b503a5744b641285b135
+      version: 0.1.0
+  pvc:
+    # Set true to create a PVC for the policy packages; leave false if providing it separately.
+    createPvc: false
+    name: policy-package-volume
+    # Whether to prepend the release name to the PVC name provided.
+    prependReleaseName: false
+  resources:
+    requests:
+      # Storage required by the policy packages - resize if needed
+      storage: 100Mi
+  storageClass:
+    name:
+
 automaticRestart:
   enabled: 0
   image:
@@ -748,12 +716,6 @@ automaticRestart:
       memory: 128Mi
 
 secretMounts:
-  - secretName: policy-package
-    mountPath: /opt/rucio/permissions/fermilab/dune
-  - secretName: docker-entrypoint-daemons
-    mountPath: /start-daemon.sh
-    subPath: start-daemon.sh
-    defaultMode: 0750
   - secretName: rucio-x509up
     mountPath: /opt/proxy
   # - volumeName: gcssecret
@@ -786,35 +748,8 @@ config:
     protocol_stat_retries: 6
     client_x509_proxy: "/opt/proxy/x509up"
   
-  # common:
-    ## config.common.logdir: the default directoy to write logs to (default: "/var/log/rucio")
-    # logdir: "/var/log/rucio"
-    ## config.common.logdir: the max loglevel (default: "DEBUG")
-    # loglevel: "DEBUG"
-    ## config.common.mailtemplatedir: directory containing the mail templates (default: "/opt/rucio/etc/mail_templates")
-    # mailtemplatedir: "/opt/rucio/etc/mail_templates"
-
-  # database:
-    ## config.database.default: the connection string for the database (default: "sqlite:////tmp/rucio.db")
-    # default: "sqlite:////tmp/rucio.db"
-    ## config.database.schema: the schema used in the DB. only necessary when using Oracle.
-    # schema: ""
-    ## config.database.pool_reset_on_return: set the “reset on return” behavior of the pool (default: "rollback")
-    # pool_reset_on_return: "rollback"
-    ## config.database.echo: flag to control the logging of all statements to stdout (default: "0")
-    # echo: "0"
-    ## config.database.po0l_recycle: this setting causes the pool to recycle connections after the given number of seconds has passed (default: "600")
-    # pool_recycle: "600"
-    ## config.database.pool_size: the number of connections to keep open inside the connection pool
-    # pool_size: ""
-    ## config.database.pool_timeout: number of seconds to wait before giving up on getting a connection from the pool
-    # pool_timeout: ""
-    ## config.database.maxoverflow: the number of connections to allow in connection pool "overflow"
-    # max_overflow: ""
-    ## config.database.powuseraccount: user used to check the DB
-    # powuseraccount: ""
-    ## config.database.powuseraccount: password for user used to check the DB
-    # powuserpassword: ""
+  common:
+    logjson: true
 
   monitor:
     ## config.monitor.carbon_server: address of carbon server used for graphite monitoring (default: "localhost")
@@ -831,7 +766,7 @@ config:
     
 
   policy:
-    package: fermilab.dune
+    package: DUNERucioPolicy
     metacat_base_url: "https://metacat.fnal.gov:9443/dune_meta_prod/app"
     ## config.permission.policy: (default "generic")
     # permission: "generic"

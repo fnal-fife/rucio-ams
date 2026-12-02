@@ -104,6 +104,34 @@ monitoring:
   #labels:
   #  release: prometheus-operator
 
+policyPackages:
+  enabled: true
+
+  # Use an ephemeral volume to install the policy package.
+  # This means that the policy package will need to be installed on every pod restart but no PV/PVC are needed
+  ephemeralVolume: true
+
+  # Make sure the trailing slash is present
+  mountPath: /opt/policy_packages/
+  # Use underscores instead of hyphens for module names
+  # (e.g. atlas_rucio_policy_package instead of atlas-rucio-policy-package)
+  packages:
+    - moduleName: DUNERucioPolicy
+      requirement: git+https://github.com/jamesp-epcc/DUNERucioPolicy@6b0ee4f2f715289399c1b503a5744b641285b135
+      version: 0.1.0
+  pvc:
+    # Set true to create a PVC for the policy packages; leave false if providing it separately.
+    createPvc: false
+    name: policy-package-volume
+    # Whether to prepend the release name to the PVC name provided.
+    prependReleaseName: false
+  resources:
+    requests:
+      # Storage required by the policy packages - resize if needed
+      storage: 100Mi
+  storageClass:
+    name:
+
 metricsExporterResources:
   limits:
     cpu: 30m
@@ -173,12 +201,6 @@ automaticRestart:
       memory: 128Mi
 
 secretMounts:
-  - secretName: policy-package
-    mountPath: /opt/rucio/permissions/fermilab/dune
-  - secretName: docker-entrypoint-server
-    mountPath: /docker-entrypoint.sh
-    subPath: docker-entrypoint.sh
-    defaultMode: 0750
   - secretName: httpd-custom-config
     mountPath: /etc/httpd/conf.d/fnal-custom-config.conf
     subPath: fnal-custom-config.conf
@@ -209,8 +231,6 @@ hostPathMounts: []
   #   type: DirectoryOrCreate
 
 additionalEnvs:
-  - name: PYTHONPATH
-    value: /opt/rucio/permissions
   - name: RUCIO_CFG_DATABASE_DEFAULT
     valueFrom:
       secretKeyRef:
@@ -345,44 +365,8 @@ authIngress:
 
 ## values used to configure Rucio
 config:
-  # common:
-    ## config.common.logdir: the default directoy to write logs to (default: "/var/log/rucio")
-    # logdir: "/var/log/rucio"
-    ## config.common.logdir: the max loglevel (default: "DEBUG")
-    # loglevel: "DEBUG"
-    ## config.common.mailtemplatedir: directory containing the mail templates (default: "/opt/rucio/etc/mail_templates")
-    # mailtemplatedir: "/opt/rucio/etc/mail_templates"
-
-  # database:
-    ## config.database.default: the connection string for the database (default: "sqlite:////tmp/rucio.db")
-    # default: "sqlite:////tmp/rucio.db"
-    ## config.database.schema: the schema used in the DB. only necessary when using Oracle.
-    # schema: ""
-    ## config.database.pool_reset_on_return: set the “reset on return” behavior of the pool (default: "rollback")
-    # pool_reset_on_return: "rollback"
-    ## config.database.echo: flag to control the logging of all statements to stdout (default: "0")
-    # echo: "0"
-    ## config.database.po0l_recycle: this setting causes the pool to recycle connections after the given number of seconds has passed (default: "600")
-    # pool_recycle: "600"
-    ## config.database.pool_size: the number of connections to keep open inside the connection pool
-    # pool_size: ""
-    ## config.database.pool_timeout: number of seconds to wait before giving up on getting a connection from the pool
-    # pool_timeout: ""
-    ## config.database.maxoverflow: the number of connections to allow in connection pool "overflow"
-    # max_overflow: ""
-    ## config.database.powuseraccount: user used to check the DB
-    # powuseraccount: ""
-    ## config.database.powuseraccount: password for user used to check the DB
-    # powuserpassword: ""
-
-  #monitor:
-    #enable_metrics: "True"
-    ## config.monitor.carbon_server: address of carbon server used for graphite monitoring (default: "localhost")
-    # carbon_server: "localhost"
-    ## config.monitor.carbon_port: port of carbon server used for graphite monitoring (default: "8125")
-    # carbon_server: "8125"
-    ## config.monitor.user_scope: scope used on the graphite server (default: "default_docker")
-    # user_scope: "default_docker"
+  common:
+    logjson: true
 
   oidc:
     admin_issuer: "CILogon"
@@ -407,7 +391,7 @@ config:
     # password: ""
 
   policy:
-    package: fermilab.dune
+    package: DUNERucioPolicy
     lfn2pfn_algorithm_default: DUNE
     metacat_base_url: "https://metacat.fnal.gov:9443/dune_meta_prod/app"
     ## config.permission.policy: (default "generic")

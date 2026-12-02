@@ -26,6 +26,9 @@ scrape_configs:
       - source_labels: [__meta_kubernetes_pod_name]
         action: drop
         regex: .+abacus.+
+      - source_labels: [__meta_kubernetes_pod_container_init]
+        action: drop
+        regex: "true"
       #- action: labelmap
       #  regex: __meta_kubernetes_pod_label_(.+)
       - source_labels: [__address__]
