@@ -28,7 +28,7 @@ spec:
         defaultMode: 0755
   containers:
   - name: rucio-db-upgrade
-    image: rucio/rucio-init:release-41.1.1
+    image: rucio/rucio-init:release-41.5.3
     command: ["sleep"]
     args: ["infinity"]
     resources:
@@ -50,3 +50,31 @@ spec:
           secretKeyRef:
             name: fnal-db-connstr
             key: db-connstr.txt
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: psql-client
+spec:
+  containers:
+    - name: psql
+      image: postgres:latest
+      stdin: true
+      tty: true
+      command: ["bash", "-c"]
+      args:
+        - |
+          exec psql $(echo $RUCIO_CFG_DATABASE_DEFAULT | sed "s/+psycopg//g")
+      resources:
+        requests:
+          cpu: 250m
+          memory: 384Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      env:
+        - name: RUCIO_CFG_DATABASE_DEFAULT
+          valueFrom:
+            secretKeyRef:
+              name: fnal-db-connstr
+              key: db-connstr.txt

@@ -16,7 +16,6 @@ resources:
 - prometheus.yaml
 - messenger-ss.yaml
 - routes.yaml
-#- grid-certificates-pvc.yaml
 - grid-certificates-pvc-2.yaml
 - grid-certificates-cronjob.yaml
 - grid-certificates-job.yaml
@@ -27,13 +26,13 @@ components:
 
 images:
 - name: imageregistry.fnal.gov/docker.io/rucio/rucio-server
-  newTag: release-38.6.4
+  newTag: release-41.5.3
 - name: imageregistry.fnal.gov/docker.io/rucio/rucio-daemons
-  newTag: release-38.6.4
+  newTag: release-41.5.3
 - name: imageregistry.fnal.gov/docker.io/rucio/fts-cron
-  newTag: 38.6.4
+  newTag: 41.5.3
 - name: imageregistry.fnal.gov/docker.io/rucio/rucio-webui
-  newTag: release-38.3.6
+  newTag: release-41.1.1
 
 configMapGenerator:
 - files:
@@ -56,27 +55,6 @@ configMapGenerator:
   name: fnal-rabbitmq-conf
 
 secretGenerator:
-# The desired policy package implementation files
-- files:
-  - __init__.py=etc/policy-package/__init__.py
-  - permission.py=etc/policy-package/permission.py
-  - schema.py=etc/policy-package/schema.py
-  - lfn2pfn.py=etc/policy-package/lfn2pfn.py
-  - path_gen.py=etc/policy-package/path_gen.py
-  - utils.py=etc/policy-package/utils.py
-  name: fnal-policy-package
-
-# Custom docker-entrypoint.sh files for DUNE (installs Metacat)
-- files:
-  - docker-entrypoint.sh=etc/docker-entrypoint-server.sh
-  name: fnal-docker-entrypoint-server
-- files:
-  - start-daemon.sh=etc/docker-entrypoint-daemons.sh
-  name: fnal-docker-entrypoint-daemons
-- files:
-  - docker-entrypoint.sh=etc/docker-entrypoint-webui.sh
-  name: fnal-docker-entrypoint-webui
-
 ## automatix input
 - files:
   - automatix.json=etc/automatix.json

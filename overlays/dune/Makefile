@@ -1,7 +1,7 @@
 EXPERIMENT=dune
-SERVER_CHART_VERSION := 38.0.2
-DAEMON_CHART_VERSION := 38.0.1
-UI_CHART_VERSION := 38.0.1
+SERVER_CHART_VERSION := 41.0.1
+DAEMON_CHART_VERSION := 41.1.1
+UI_CHART_VERSION := 41.1.0
 
 helm:
 	helm repo add rucio https://rucio.github.io/helm-charts
