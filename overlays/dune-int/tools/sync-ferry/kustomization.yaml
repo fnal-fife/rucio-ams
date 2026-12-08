@@ -1,0 +1,11 @@
+images:
+  - name: imageregistry.fnal.gov/rucio-ams/rucio-tools
+    newTag: 41.5.3-0.3.1
+
+resources:
+  - sync-ferry-cronjob.yaml
+  - sync-ferry-job.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
