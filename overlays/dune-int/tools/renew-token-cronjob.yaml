@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fnal-renew-host-token-cronjob
+  labels:
+    app: renew-host-token
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: osg-token-renewer-sa
+          volumes:
+            - name: tokens-dir
+              emptyDir: {}
+            - name: token-config
+              secret:
+                secretName: fnal-host-token-config
+            - name: token-volume
+              secret:
+                secretName: fnal-host-token
+                defaultMode: 0440
+                optional: true
+          containers:
+            - name: renew-host-token
+              image: imageregistry.fnal.gov/rucio-ams/osg-token-renewer:0.1.0
+              imagePullPolicy: Always
+              resources:
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+              volumeMounts:
+                - name: token-config
+                  mountPath: /etc/osg/token-renewer/config.ini
+                  subPath: host-token-config
+                - name: token-volume
+                  mountPath: /out/
+                - name: tokens-dir
+                  mountPath: /etc/osg/tokens
+              env:
+                - name: TOKEN_SECRET
+                  value: fnal-host-token
+                - name: TOKEN_NAME
+                  value: dune.duneint.token
+          restartPolicy: OnFailure

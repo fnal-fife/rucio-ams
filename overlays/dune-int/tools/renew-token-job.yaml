@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: osg-token-renewer-sa
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: osg-token-secret-writer
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "list", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: osg-token-secret-writer-binding
+subjects:
+- kind: ServiceAccount
+  name: osg-token-renewer-sa
+roleRef:
+  kind: Role
+  name: osg-token-secret-writer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fnal-renew-host-token
+  labels:
+    app: renew-host-token
+spec:
+  ttlSecondsAfterFinished: 60
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: osg-token-renewer-sa
+      volumes:
+        - name: tokens-dir
+          emptyDir: {}
+        - name: token-config
+          secret:
+            secretName: fnal-host-token-config
+        - name: token-volume
+          secret:
+            secretName: fnal-host-token
+            defaultMode: 0440
+            optional: true
+      containers:
+        - name: renew-host-token
+          image: imageregistry.fnal.gov/rucio-ams/osg-token-renewer:0.1.0
+          imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: token-config
+              mountPath: /etc/osg/token-renewer/config.ini
+              subPath: host-token-config
+            - name: token-volume
+              mountPath: /out/
+            - name: tokens-dir
+              mountPath: /etc/osg/tokens
+          env:
+            - name: TOKEN_SECRET
+              value: fnal-host-token
+            - name: TOKEN_NAME
+              value: dune.duneint.token
+      restartPolicy: OnFailure
