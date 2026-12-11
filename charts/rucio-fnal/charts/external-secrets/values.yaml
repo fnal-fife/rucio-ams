@@ -1,0 +1,20 @@
+namespace: namespace
+
+clusterSecretStore: openbao
+
+refreshInterval: 1h
+
+secrets: []
+  # Release name will be prefixed to the secret name
+  # - name: "my-external-secret"
+  #   # secretFullName: "optional, full secret name"
+  #   # refreshInterval: 1h
+  #   data:
+  #     - secretKey: "vault key"
+  #       remoteRef:
+  #         key: "vault path"
+  #         property: "secret property"
+  # # dataFrom:
+  # # - extract:
+  # #     key: "vault key"
+  # #     property: "secret property"
