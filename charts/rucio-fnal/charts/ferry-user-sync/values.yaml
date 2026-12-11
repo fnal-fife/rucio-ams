@@ -1,0 +1,78 @@
+
+serviceAccountName: useroot
+
+image:
+  name: imageregistry.fnal.gov/rucio-ams/rucio-tools
+  tag: 41.5.0-0.3.2
+
+job:
+  enabled: true
+
+cronJob:
+  enabled: true
+  schedule: "30 8 */1 * *"
+
+syncArgs:
+  threads: 20
+  commit: true
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+config:
+  vo: "dune"
+  url: "ferry_url"
+  configFile: "/opt/rucio/etc/sync_ferry_config.json"
+  tokens:
+    enabled: true
+    name: dune.duneint.token
+    secretName: host-token
+
+  # configMap
+  rucioConfig:
+    mountPath: /opt/rucio/etc
+    configMaps:
+      - name: ferry-rucio-cfg
+        items:
+          - key: rucio.cfg
+            path: rucio.cfg
+
+    # secret
+    secrets:
+      - name: ferry-sync-config
+        items:
+          - key: sync_ferry_config.json
+            path: sync_ferry_config.json
+
+secretMounts: []
+  # - secretName: rucio-x509up
+  # # secretFullName: fnal-rucio-x509up
+  #   mountPath: /opt/proxy
+  # - secretName: fts-cert
+  #   mountPath: /opt/rucio/certs/usercert.pem
+  #   subPath: usercert.pem
+  # - secretName: fts-key
+  #   mountPath: /opt/rucio/keys/userkey.pem
+  #   subPath: new_userkey.pem
+
+additionalEnvs: []
+  # - name: CA_PATH
+  #   value: "/etc/grid-security/certificates"
+  # - name: X509_USER_PROXY
+  #   value: "/opt/proxy/x509up"
+  # - name: X509_USER_CERT
+  #   value: "/opt/rucio/certs/usercert.pem"
+  # - name: X509_USER_KEY
+  #   value: "/opt/rucio/keys/new_userkey.pem"
+  # # - name: BEARER_TOKEN_FILE
+  # #   value: "<token file path>"
+
+persistentVolumes: []
+  # - name: ca-volume-grid
+  #   mountPath: /etc/grid-security/certificates
+  #   claimName: grid-certificates-pvc

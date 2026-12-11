@@ -1,0 +1,16 @@
+apiVersion: v2
+name: rucio-fnal
+description: The Helm chart to deploy FNAL related extras on OKD
+type: application
+
+version: 0.1.0
+
+appVersion: "41.5.1"
+
+dependencies:
+  - name: external-secrets
+    version: 0.1.0
+    condition: external-secrets.enabled
+  - name: ferry-user-sync
+    version: 0.1.0
+    condition: ferry-user-sync.enabled

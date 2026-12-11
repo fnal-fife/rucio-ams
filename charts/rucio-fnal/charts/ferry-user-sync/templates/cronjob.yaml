@@ -1,0 +1,110 @@
+{{- if .Values.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-sync-ferry-users
+  labels:
+    app: sync-ferry-users
+spec:
+  schedule: {{ .Values.cronJob.schedule }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: {{ .Values.serviceAccountName }}
+          volumes:
+          - name: rucio-config
+            projected:
+              defaultMode: 0644
+              sources:
+                {{ range .Values.config.rucioConfig.secrets }}
+                - secret:
+                    name: {{ printf "%s-%s" $.Release.Name .name }}
+                    items:
+                      {{- range .items }}
+                      - key: {{ .key }}
+                        path: {{ .path }}
+                      {{- end }}
+                {{- end }}
+                {{ range .Values.config.rucioConfig.configMaps }}
+                - configMap:
+                    name: {{ printf "%s-%s" $.Release.Name .name }}
+                    items:
+                    {{- range .items }}
+                      - key: {{ .key }}
+                        path: {{ .path }}
+                    {{- end }}
+                {{- end }}
+          {{- range .Values.secretMounts }}
+          - name: {{ .secretName }}
+            secret:
+              secretName: {{ coalesce .secretFullName (printf "%s-%s" $.Release.Name .secretName) }}
+          {{- end }}
+          {{- range .Values.persistentVolumes }}
+          - name: {{ .name }}
+            persistentVolumeClaim:
+              claimName: {{ .claimName }}
+          {{- end }}
+          {{- if .Values.config.tokens.enabled }}
+          - name: {{ .Values.config.tokens.secretName }}
+            secret:
+              secretName: {{ printf "%s-%s" $.Release.Name .Values.config.tokens.secretName }}
+          {{- end }}
+          containers:
+            - name: sync-ferry-users
+              image: {{ .Values.image.name }}:{{ .Values.image.tag }}
+              imagePullPolicy: Always
+              command:
+                - sync-ferry-users
+                - --commit
+                {{- if hasKey .Values.syncArgs "threads" }}
+                - --threads
+                - {{ .Values.syncArgs.threads }}
+                {{- end }}
+              resources:
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+              volumeMounts:
+                - name: rucio-config
+                  mountPath: {{ coalesce .Values.config.rucioConfig.mountPath "/opt/rucio/etc"}}
+                {{- range .Values.secretMounts }}
+                - name: {{ .secretName }}
+                  mountPath: {{ .mountPath }}
+                  {{- if hasKey . "subPath" }}
+                  subPath: {{ .subPath }}
+                  {{- end}}
+                {{- end }}
+                {{- range .Values.persistentVolumes }}
+                - name: {{ .name }}
+                  mountPath: {{ .mountPath }}
+                  {{- if hasKey . "subPath" }}
+                  subPath: {{ .subPath }}
+                  {{- end}}
+                {{- end }}
+                {{- if .Values.config.tokens.enabled }}
+                - name: {{ .Values.config.tokens.secretName }}
+                  mountPath: {{ printf "/tmp/%s" .Values.config.tokens.name }}
+                  subPath: {{ .Values.config.tokens.name }}
+                {{- end }}
+              env:
+                - name: FERRY_VO
+                  value: {{ .Values.config.vo }}
+                - name: FERRY_URL
+                  value: {{ .Values.config.url }}
+                - name: FERRY_SYNC_CONFIG_FILE
+                  value: {{ .Values.config.configFile }}
+                {{- range .Values.additionalEnvs }}
+                - name: {{ .name }}
+                  value: {{ .value }}
+                {{- end }}
+                {{- if .Values.config.tokens.enabled }}
+                - name: BEARER_TOKEN_FILE
+                  value: {{ printf "/tmp/%s" .Values.config.tokens.name }}
+                {{- end }}
+{{- end }}
