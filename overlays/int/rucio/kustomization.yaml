@@ -1,5 +1,5 @@
-helmGlobals:
-  chartHome: /tmp/rucio-charts
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
 
 namespace: rucio-int
 
@@ -43,12 +43,6 @@ configmapGenerator:
   name: fnal-rabbitmq-conf
 
 secretGenerator:
-# - literals:
-#   - hostcert.pem=
-#   - hostkey.pem=
-#   name: fnal-rucio-x509up
-#   options:
-#     disableNameSuffixHash: true
 - files:
   - automatix.json=etc/automatix.json
   name: fnal-automatix-json
@@ -61,8 +55,6 @@ secretGenerator:
   - fnal-custom-config.conf=etc/fnal-custom-config.conf
   name: fnal-httpd-custom-config
 
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
 patches:
 - path: patches/server/patch-server.yaml
   target:

@@ -1,0 +1,99 @@
+namespace: rucio-int
+
+clusterSecretStore: openbao
+
+refreshInterval: 1h
+
+secrets:
+  - name: db-connstr
+    data:
+      - secretKey: db-connstr.txt
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: db-connstr
+  - name: server-hostcert
+    data:
+      - secretKey: hostcert.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostcert
+  - name: server-hostkey
+    data:
+      - secretKey: hostkey.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostkey
+  - name: hermes-cert
+    data:
+      - secretKey: hostcert.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostcert
+  - name: hermes-key
+    data:
+      - secretKey: hostkey.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostkey
+  - name: hermes-rabbitmq
+    dataFrom:
+      - extract:
+          key: okd/okdprod1/rucio-int/rucio
+          property: hermes-rabbitmq
+  - name: fts-cert
+    data:
+      - secretKey: usercert.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostcert
+  - name: fts-key
+    data:
+      - secretKey: new_userkey.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostkey
+  - name: ssl-secrets
+    secretFullName: ssl-secrets
+    data:
+      - secretKey: hostcert.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostcert
+      - secretKey: hostkey.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostkey
+      - secretKey: ca.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-cafile
+  - name: hostcert
+    data:
+      - secretKey: hostcert.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostcert
+  - name: hostkey
+    data:
+      - secretKey: hostkey.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-hostkey
+  - name: cafile
+    data:
+      - secretKey: ca.pem
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: server-cafile
+  - name: idpsecrets
+    data:
+      - secretKey: idpsecrets.json
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: idpsecrets
+  - name: rabbitmq-definitions
+    data:
+      - secretKey: definitions.json
+        remoteRef:
+          key: okd/okdprod1/rucio-int/rucio
+          property: rabbitmq-definitions.json

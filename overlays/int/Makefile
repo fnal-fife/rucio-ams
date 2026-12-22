@@ -1,3 +1,5 @@
+.PHONY: external-secrets
+
 EXPERIMENT=int
 SERVER_CHART_VERSION := 38.0.4
 DAEMON_CHART_VERSION := 38.0.3
@@ -16,7 +18,11 @@ rucio-daemons: helm
 rucio-webui: helm
 	helm template fnal rucio/rucio-webui --version=${UI_CHART_VERSION} --values=rucio/values-rucio-webui.yaml > rucio/helm-rucio-webui.yaml
 
-rucio: rucio-server rucio-daemons rucio-webui
+external-secrets:
+	helm template fnal ../../charts/rucio-fnal/charts/external-secrets --values=external-secrets/values-rucio.yaml > external-secrets/helm-rucio-es.yaml
+	helm template fnal ../../charts/rucio-fnal/charts/external-secrets --values=external-secrets/values-shared.yaml > external-secrets/helm-shared-es.yaml
+
+rucio: external-secrets rucio-server rucio-daemons rucio-webui
 
 # get-secrets:
 # 	mkdir -p rucio/etc/.secrets

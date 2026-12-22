@@ -1,0 +1,43 @@
+---
+# Source: external-secrets/templates/external-secret.yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fnal-pull-dockerconfigjson
+  namespace: rucio-int
+  labels:
+    app.kubernetes.io/managed-by: Helm
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: fnal-pull-dockerconfigjson
+  data:
+    - remoteRef:
+        key: okd/okdprod1/rucio-int/shared
+        property: pull.dockerconfigjson
+      secretKey: pull.dockerconfigjson
+
+---
+# Source: external-secrets/templates/external-secret.yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fnal-push-dockerconfigjson
+  namespace: rucio-int
+  labels:
+    app.kubernetes.io/managed-by: Helm
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: fnal-push-dockerconfigjson
+  data:
+    - remoteRef:
+        key: okd/okdprod1/rucio-int/shared
+        property: push.dockerconfigjson
+      secretKey: push.dockerconfigjson
