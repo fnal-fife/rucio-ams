@@ -5,15 +5,15 @@ metadata:
 spec:
   project: rucio-int
   sources:
-    - repoURL: https://github.com/fnal-fife/rucio-ams
+    - repoURL: https://github.com/d-ylee/rucio-ams
       targetRevision: oci-ca-certs
       path: overlays/int/rucio
 
-    - repoURL: https://github.com/fnal-fife/rucio-ams
+    - repoURL: https://github.com/d-ylee/rucio-ams
       targetRevision: oci-ca-certs
       ref: values
 
-    - repoURL: https://github.com/fnal-fife/rucio-ams
+    - repoURL: https://github.com/d-ylee/rucio-ams
       targetRevision: oci-ca-certs
       path: charts/grid-cert-oci
       helm:
@@ -21,7 +21,7 @@ spec:
         valueFiles:
           - $values/overlays/int/tools/values.yaml
 
-    - repoURL: https://github.com/fnal-fife/rucio-ams
+    - repoURL: https://github.com/d-ylee/rucio-ams
       targetRevision: oci-ca-certs
       path: charts/external-secrets
       helm:
@@ -29,7 +29,7 @@ spec:
         valueFiles:
           - $values/overlays/int/external-secrets/values-rucio.yaml
 
-    - repoURL: https://github.com/fnal-fife/rucio-ams
+    - repoURL: https://github.com/d-ylee/rucio-ams
       targetRevision: oci-ca-certs
       path: charts/external-secrets
       helm:
