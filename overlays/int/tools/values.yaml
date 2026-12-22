@@ -1,0 +1,47 @@
+enabled: true
+suspend: false
+
+schedule: 0 */3 * * *
+
+serviceAccountName: useroot
+
+fetchCrl:
+  image:
+    name: rucio-ams/fetch-crl-cron
+    tag: "20261221"
+    registry: imageregistry.fnal.gov
+  resources:
+    requests:
+      cpu: 256m
+      memory: 500M
+    limits:
+      cpu: 256m
+      memory: 500M
+
+oras:
+  image:
+    name: oras-project/oras
+    tag: v1.4.0
+    registry: imageregistry.fnal.gov/ghcr.io
+  resources:
+    requests:
+      cpu: 256m
+      memory: 500M
+    limits:
+      cpu: 256m
+      memory: 500M
+
+registry:
+  # Whether to force push
+  forcePush: false
+
+  # Artifact registry reference
+  caRegistryRef: imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest
+
+  # Name of the saved artifact in the registry
+  archiveName: osg-backup.tar.gz
+
+  push:
+    secretName: fnal-push-dockerconfigjson
+    mountPath: /credentials/push.dockerconfigjson
+    subPath: push.dockerconfigjson

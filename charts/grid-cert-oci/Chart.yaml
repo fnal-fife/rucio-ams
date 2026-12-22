@@ -1,6 +1,6 @@
 apiVersion: v2
 name: grid-cert-oci
-description: A Helm chart for Kubernetes
+description: A Helm chart for pushing grid certificates from an OCI regsitry in Kubernetes
 
 # A chart can be either an 'application' or a 'library' chart.
 #

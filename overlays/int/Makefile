@@ -1,4 +1,4 @@
-.PHONY: external-secrets
+.PHONY: external-secrets tools
 
 EXPERIMENT=int
 SERVER_CHART_VERSION := 38.0.4
@@ -21,6 +21,9 @@ rucio-webui: helm
 external-secrets:
 	helm template fnal ../../charts/rucio-fnal/charts/external-secrets --values=external-secrets/values-rucio.yaml > external-secrets/helm-rucio-es.yaml
 	helm template fnal ../../charts/rucio-fnal/charts/external-secrets --values=external-secrets/values-shared.yaml > external-secrets/helm-shared-es.yaml
+
+tools:
+	helm template fnal ../../charts/rucio-fnal/charts/grid-cert-oci --values=tools/values.yaml > tools/helm-gridcerts.yaml
 
 rucio: external-secrets rucio-server rucio-daemons rucio-webui
 
