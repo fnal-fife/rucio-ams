@@ -1,0 +1,62 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grid-cert-scripts
+data:
+  pull-ca-certs.sh: |
+    set -eu
+    mkdir -p /shared/certificates /tmp/pull
+
+    REGISTRY_CONFIG=${REGISTRY_CONFIG:-/tmp/credentials/.dockerconfigjson}
+    REGISTRY_REF=${REGISTRY_REF:-imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest}
+
+    if oras manifest fetch \
+      --registry-config $REGISTRY_CONFIG \
+      $REGISTRY_REF >/dev/null 2>&1; then
+      oras pull \
+        --registry-config $REGISTRY_CONFIG \
+        $REGISTRY_REF \
+        -o /tmp/pull
+
+        printf ">> Checking for ${CACERT_ARCHIVE}\n"
+        if [ -f "/tmp/pull/$CACERT_ARCHIVE" ] && tar -tzf /tmp/pull/$CACERT_ARCHIVE > /dev/null 2>&1; then
+          printf "Tarball exists and is valid, copying \n"
+          cp /tmp/pull/$CACERT_ARCHIVE /shared/$CACERT_ARCHIVE
+        else
+          printf "Tarball missing or invalid; starting clean.\n"
+        fi
+    else
+      printf "No existing artifact found; starting clean.\n"
+    fi
+  push-ca-certs.sh: |
+    set -eu
+
+    REGISTRY_CONFIG=${REGISTRY_CONFIG:-/tmp/credentials/.dockerconfigjson}
+    REGISTRY_REF=${REGISTRY_REF:-imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest}
+    CURRENT_HASH=$(cat /shared/current.sha256)
+
+    REMOTE_HASH=$(
+      oras manifest fetch \
+      --registry-config $REGISTRY_CONFIG \
+      "$REGISTRY_REF" \
+      2>/dev/null \
+      | grep -o '"custom.certs.sha256":"[^"]*"' \
+      | cut -d'"' -f4 || true
+    )
+
+    echo "Current hash: $CURRENT_HASH"
+    echo "Existing hash: ${REMOTE_HASH:-<none>}"
+
+    if [ -n "$CURRENT_HASH" ] && [ "$CURRENT_HASH" = "$REMOTE_HASH" ]; then
+      echo "Certificates match existing artifact. Skipping push."
+      exit 0
+    fi
+
+    echo "Certificates changed. Pushing new artifact..."
+    cd /shared
+    oras push \
+      --registry-config $REGISTRY_CONFIG \
+      "$REGISTRY_REF" \
+      --annotation "custom.certs.sha256=$CURRENT_HASH" \
+      $CACERT_ARCHIVE:application/vnd.oci.image.layer.v1.tar+gzip
