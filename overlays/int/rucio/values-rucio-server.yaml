@@ -182,7 +182,7 @@ policyPackages:
     #   requirement: vo_1_policy_package==1.4.0
     #   version: 1.4.0
     # example: install from a git repository
-    - moduleName: fermilab.int
+    - moduleName: RucioIntPolicy
       requirement: git+https://github.com/fnal-fife/ruciointpolicy@main
       version: 0.1.0
   pvc:
@@ -445,7 +445,7 @@ config:
     expected_scope: "compute.read"
 
   policy:
-    package: fermilab.int
+    package: RucioIntPolicy
     ## config.permission.policy: (default "generic")
     # permission: "generic"
     ## config.permission.schema: (default "generic")

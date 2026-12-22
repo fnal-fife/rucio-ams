@@ -1,0 +1,98 @@
+{{- if .Values.enabled }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-%s" .Release.Name "push-cas-on-install" }}
+  annotations:
+    helm.sh/hook: post-install
+    helm.sh/hook-delete-policy: hook-succeeded
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      initContainers:
+        - name: pull-ca-certs
+          image: {{ printf "%s/%s:%s" .Values.oras.image.registry .Values.oras.image.name .Values.oras.image.tag}}
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: in-volume
+              mountPath: /shared
+            - name: {{ .Values.registry.push.secretName }}
+              mountPath: {{ .Values.registry.push.mountPath }}
+              subPath: {{ .Values.registry.push.subPath }}
+            - name: cert-scripts
+              mountPath: /scripts/pull-ca-certs.sh
+              subPath: pull-ca-certs.sh
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - /scripts/pull-ca-certs.sh
+          env:
+            - name: CACERT_ARCHIVE
+              value: {{ .Values.registry.archiveName }}
+            - name: REGISTRY_CONFIG
+              value: {{ .Values.registry.push.mountPath }}
+            - name: REGISTRY_REF
+              value: {{ .Values.registry.caRegistryRef }}
+          resources:
+          {{- toYaml .Values.oras.resources | nindent 16 }}
+        - name: fetch-crl
+          image: {{ printf "%s/%s:%s" .Values.fetchCrl.image.registry .Values.fetchCrl.image.name .Values.fetchCrl.image.tag}}
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: in-volume
+              mountPath: /in
+            - name: out-volume
+              mountPath: /out
+          resources:
+          {{- toYaml .Values.oras.resources | nindent 16 }}
+          env:
+            - name: CACERT_ARCHIVE
+              value: {{ .Values.registry.archiveName }}
+      containers:
+        - name: push-ca-certs
+          image: {{ printf "%s/%s:%s" .Values.oras.image.registry .Values.oras.image.name .Values.oras.image.tag}}
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - /scripts/push-ca-certs.sh
+          volumeMounts:
+            - name: out-volume
+              mountPath: /shared
+            - name: {{ .Values.registry.push.secretName }}
+              mountPath: {{ .Values.registry.push.mountPath }}
+              subPath: {{ .Values.registry.push.subPath }}
+            - name: cert-scripts
+              mountPath: /scripts/push-ca-certs.sh
+              subPath: push-ca-certs.sh
+          resources:
+          {{- toYaml .Values.oras.resources | nindent 16 }}
+          env:
+            - name: CACERT_ARCHIVE
+              value: {{ .Values.registry.archiveName }}
+            - name: REGISTRY_CONFIG
+              value: {{ .Values.registry.push.mountPath }}
+            - name: REGISTRY_REF
+              value: {{ .Values.registry.caRegistryRef }}
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: in-volume
+          emptyDir: {}
+        - name: out-volume
+          emptyDir: {}
+        - name: cert-scripts
+          configMap:
+            name: grid-cert-scripts
+            defaultMode: 0755
+        - name: {{ .Values.registry.push.secretName }}
+          secret:
+            secretName: {{ coalesce .Values.registry.push.secretFullName .Values.registry.push.secretName }}
+{{- end }}

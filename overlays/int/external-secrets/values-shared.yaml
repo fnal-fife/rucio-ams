@@ -1,0 +1,19 @@
+namespace: rucio-int
+
+clusterSecretStore: openbao
+
+refreshInterval: 1h
+
+secrets:
+  - name: pull-dockerconfigjson
+    data:
+      - secretKey: pull.dockerconfigjson
+        remoteRef:
+          key: okd/okdprod1/rucio-int/shared
+          property: pull.dockerconfigjson
+  - name: push-dockerconfigjson
+    data:
+      - secretKey: push.dockerconfigjson
+        remoteRef:
+          key: okd/okdprod1/rucio-int/shared
+          property: push.dockerconfigjson

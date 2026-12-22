@@ -1,0 +1,145 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: push-cas-on-install
+  annotations:
+    helm.sh/hook: post-install
+    helm.sh/hook-delete-policy: hook-succeeded
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      serviceAccountName: useroot
+      initContainers:
+        - name: pull-ca-certs
+          image: imageregistry.fnal.gov/ghcr.io/oras-project/oras:v1.4.0
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: in-volume
+              mountPath: /shared
+            - name: push-secrets
+              mountPath: /tmp/credentials/.dockerconfigjson
+              subPath: push.dockerconfigjson
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              mkdir -p /shared/certificates /tmp/pull
+
+              if oras manifest fetch \
+                --registry-config /tmp/credentials/.dockerconfigjson \
+                imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest >/dev/null 2>&1; then
+                oras pull \
+                  --registry-config /tmp/credentials/.dockerconfigjson \
+                  imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest \
+                  -o /tmp/pull
+
+                  printf ">> Checking for ${CACERT_ARCHIVE}\n"
+                  if [ -f "/tmp/pull/$CACERT_ARCHIVE" ] && tar -tzf /tmp/pull/$CACERT_ARCHIVE > /dev/null 2>&1; then
+                    printf "Tarball exists and is valid, copying \n"
+                    cp /tmp/pull/$CACERT_ARCHIVE /shared/$CACERT_ARCHIVE
+                  else
+                    printf "Tarball missing or invalid; starting clean.\n"
+                  fi
+              else
+                printf "No existing artifact found; starting clean.\n"
+              fi
+          env:
+            - name: CACERT_ARCHIVE
+              value: osg-backup.tar.gz
+          resources:
+            requests:
+              cpu: 256m
+              memory: 500M
+            limits:
+              cpu: 256m
+              memory: 500M
+        - name: fetch-crl
+          image: imageregistry.fnal.gov/rucio-ams/fetch-crl-cron:20261221
+          imagePullPolicy: Always
+          volumeMounts:
+            - name: in-volume
+              mountPath: /in
+            - name: out-volume
+              mountPath: /out
+          resources:
+            requests:
+              cpu: 256m
+              memory: 500M
+            limits:
+              cpu: 256m
+              memory: 500M
+          env:
+            - name: CACERT_ARCHIVE
+              value: osg-backup.tar.gz
+      containers:
+        - name: push-ca-certs
+          image: imageregistry.fnal.gov/ghcr.io/oras-project/oras:v1.4.0
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+
+              REGISTRY_CONFIG=/tmp/credentials/.dockerconfigjson
+              REGISTRY_REF="imageregistry.fnal.gov/rucio-cas/rucio-int-cas:latest"
+              CURRENT_HASH=$(cat /shared/current.sha256)
+
+              # Fetch the remote manifest JSON and extract the custom annotation
+              REMOTE_HASH=$(
+                oras manifest fetch \
+                --registry-config $REGISTRY_CONFIG \
+                "$REGISTRY_REF" \
+                2>/dev/null \
+                | grep -o '"custom.certs.sha256":"[^"]*"' \
+                | cut -d'"' -f4 || true
+              )
+
+              echo "Current hash: $CURRENT_HASH"
+              echo "Existing hash: ${REMOTE_HASH:-<none>}"
+
+              if [ -n "$CURRENT_HASH" ] && [ "$CURRENT_HASH" = "$REMOTE_HASH" ]; then
+                echo "Certificates match existing artifact. Skipping push."
+                exit 0
+              fi
+
+              echo "Certificates changed. Pushing new artifact..."
+              cd /shared
+              oras push \
+                --registry-config $REGISTRY_CONFIG \
+                "$REGISTRY_REF" \
+                --annotation "custom.certs.sha256=$CURRENT_HASH" \
+                $CACERT_ARCHIVE:application/vnd.oci.image.layer.v1.tar+gzip
+
+          volumeMounts:
+            - name: out-volume
+              mountPath: /shared
+            - name: push-secrets
+              mountPath: /tmp/credentials/.dockerconfigjson
+              subPath: push.dockerconfigjson
+          resources:
+            requests:
+              cpu: 256m
+              memory: 500M
+            limits:
+              cpu: 256m
+              memory: 500M
+          env:
+            - name: CACERT_ARCHIVE
+              value: osg-backup.tar.gz
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: in-volume
+          emptyDir: {}
+        - name: out-volume
+          emptyDir: {}
+        - name: push-secrets
+          secret:
+            secretName: fnal-push-dockerconfigjson

@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rucio-int
+spec:
+  project: rucio-int
+  sources:
+    - repoURL: https://github.com/d-ylee/rucio-ams
+      targetRevision: oci-ca-certs
+      path: overlays/int/rucio
+
+    - repoURL: https://github.com/d-ylee/rucio-ams
+      targetRevision: oci-ca-certs
+      ref: values
+
+    - repoURL: https://github.com/d-ylee/rucio-ams
+      targetRevision: oci-ca-certs
+      path: charts/grid-cert-oci
+      helm:
+        releaseName: fnal
+        valueFiles:
+          - $values/overlays/int/tools/values.yaml
+
+    - repoURL: https://github.com/d-ylee/rucio-ams
+      targetRevision: oci-ca-certs
+      path: charts/external-secrets
+      helm:
+        releaseName: fnal
+        valueFiles:
+          - $values/overlays/int/external-secrets/values-rucio.yaml
+
+    - repoURL: https://github.com/d-ylee/rucio-ams
+      targetRevision: oci-ca-certs
+      path: charts/external-secrets
+      helm:
+        releaseName: fnal
+        valueFiles:
+          - $values/overlays/int/external-secrets/values-shared.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rucio-int
+  syncPolicy:
+    automated:
+      enabled: false
+

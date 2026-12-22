@@ -1,2 +1,3 @@
 resources:
-- rucio-external-secrets.yaml
+- ./helm-rucio-es.yaml
+- ./helm-shared-es.yaml
